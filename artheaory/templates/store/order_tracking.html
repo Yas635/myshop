@@ -1,0 +1,143 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ t.tracking_title }} — Ar-theory{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:760px;">
+    <div class="page-head" style="padding-top:0;">
+        <h1>{{ t.tracking_title }}</h1>
+        <p>{{ t.tracking_subtitle }}</p>
+    </div>
+
+    <!-- Formulaire de Recherche de Commande -->
+    <div class="box tracking-search-box">
+        <form method="get" action="{% url 'artheaory:order_tracking' %}" class="tracking-form">
+            <div class="row">
+                <div class="form-group">
+                    <label for="track_order_id">{{ t.order_id_label }} <span class="required">*</span></label>
+                    <input type="number" id="track_order_id" name="order_id" value="{{ order_id|default:'' }}" placeholder="{{ t.order_id_placeholder }}" required min="1">
+                </div>
+                <div class="form-group">
+                    <label for="track_phone">{{ t.phone_label }} <span class="required">*</span></label>
+                    <input type="tel" id="track_phone" name="phone" value="{{ phone|default:'' }}" placeholder="{{ t.phone_placeholder }}" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:10px;">
+                {{ t.track_btn }}
+            </button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-error" style="margin:20px 0;width:100%;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if order %}
+        <!-- Résultat du Suivi -->
+        <div class="box tracking-result-box" style="margin-top:24px;">
+            <div class="tracking-header">
+                <div>
+                    <span class="eyebrow">{{ t.order_number }}{{ order.id }}</span>
+                    <h2 style="margin:4px 0 6px;font-size:24px;">
+                        {% if is_rtl %}الحالة : {{ order.get_status_display }}{% else %}Statut : {{ order.get_status_display }}{% endif %}
+                    </h2>
+                    <span style="font-size:12px;color:#888;">
+                        {% if is_rtl %}سُجلت في {{ order.created_at|date:"d F Y à H:i" }}{% else %}Enregistrée le {{ order.created_at|date:"d F Y à H:i" }}{% endif %}
+                    </span>
+                </div>
+                <div class="tracking-status-badge status-{{ order.status|lower }}">
+                    {{ order.get_status_display }}
+                </div>
+            </div>
+
+            <!-- Stepper Visuel Interactif -->
+            <div class="order-stepper tracking-stepper">
+                <div class="step-node {% if order.status_step >= 1 %}active{% endif %}">
+                    <span class="step-circle">1</span>
+                    <span class="step-text">{{ t.step_ordered }}</span>
+                </div>
+                <div class="step-line {% if order.status_step >= 2 %}active{% endif %}"></div>
+                <div class="step-node {% if order.status_step >= 2 %}active{% endif %}">
+                    <span class="step-circle">2</span>
+                    <span class="step-text">{{ t.step_contact }}</span>
+                </div>
+                <div class="step-line {% if order.status_step >= 3 %}active{% endif %}"></div>
+                <div class="step-node {% if order.status_step >= 3 %}active{% endif %}">
+                    <span class="step-circle">3</span>
+                    <span class="step-text">{{ t.step_prep }}</span>
+                </div>
+                <div class="step-line {% if order.status_step >= 4 %}active{% endif %}"></div>
+                <div class="step-node {% if order.status_step >= 4 %}active{% endif %}">
+                    <span class="step-circle">4</span>
+                    <span class="step-text">{% if is_rtl %}في الطريق{% else %}Expédiée{% endif %}</span>
+                </div>
+                <div class="step-line {% if order.status_step >= 5 %}active{% endif %}"></div>
+                <div class="step-node {% if order.status_step >= 5 %}active{% endif %}">
+                    <span class="step-circle">5</span>
+                    <span class="step-text">{{ t.step_delivered }}</span>
+                </div>
+            </div>
+
+            {% if order.status == 'CANCELLED' or order.status == 'RETURNED' %}
+                <div class="alert alert-warning" style="margin:20px 0;width:100%;">
+                    {% if is_rtl %}
+                        تم تحديد هذه الطلبية كـ <strong>{{ order.get_status_display }}</strong>. لأي استفسار، يرجى الاتصال بخدمة الزبناء.
+                    {% else %}
+                        Cette commande a été marquée comme <strong>{{ order.get_status_display }}</strong>. Pour toute réclamation, contactez notre service client.
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Articles de la commande -->
+            <div class="tracking-items" style="margin-top:28px;">
+                <h3 style="font-size:14px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;">
+                    {{ t.order_details_recap }}
+                </h3>
+                {% for item in order.items.all %}
+                    <div class="summary-row">
+                        <span>{{ item.variant.product.name }} ({{ item.variant.color }} · {{ item.variant.size }}) × {{ item.quantity }}</span>
+                        <strong>{{ item.get_total }} MAD</strong>
+                    </div>
+                {% endfor %}
+
+                {% if order.discount_amount > 0 %}
+                    <div class="summary-row discount-row">
+                        <span>{{ t.promo_discount }} ({{ order.coupon_code }})</span>
+                        <strong>-{{ order.discount_amount }} MAD</strong>
+                    </div>
+                {% endif %}
+
+                <div class="summary-row">
+                    <span>{{ t.delivery_fee }} ({% if order.delivery_zone %}{% if is_rtl %}{{ order.delivery_zone.display_name_ar }}{% else %}{{ order.delivery_zone.name }}{% endif %}{% else %}Maroc{% endif %})</span>
+                    <strong>{% if order.delivery_fee == 0 %}{{ t.delivery_free }}{% else %}{{ order.delivery_fee }} MAD{% endif %}</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>{{ t.order_total }}</span>
+                    <strong>{{ order.total }} MAD</strong>
+                </div>
+            </div>
+
+            <!-- Informations de livraison -->
+            <div class="tracking-delivery-info" style="margin-top:24px;padding:16px;background:var(--soft);border-radius:4px;">
+                <p style="margin:0 0 6px;"><strong>{{ t.order_customer }} :</strong> {{ order.customer.first_name }} {{ order.customer.last_name }} ({{ order.customer.phone }})</p>
+                <p style="margin:0 0 6px;"><strong>{{ t.order_address }} :</strong> {{ order.address.address }}, {{ order.address.city }}{% if order.address.postal_code %} ({{ order.address.postal_code }}){% endif %}</p>
+                <p style="margin:0;"><strong>{% if is_rtl %}طريقة الأداء :{% else %}Règlement :{% endif %}</strong> {{ t.payment_method_title }}</p>
+            </div>
+
+            <!-- Aide & Support par Téléphone -->
+            <div style="text-align:center;margin-top:24px;">
+                <a href="tel:{{ store_phone }}" class="btn btn-dark" style="width:auto;display:inline-flex;">
+                    {{ t.tracking_support_btn }}
+                </a>
+            </div>
+        </div>
+    {% elif not error %}
+        <div class="empty" style="padding:40px 20px;">
+            <p>{{ t.tracking_empty }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

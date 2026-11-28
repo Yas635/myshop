@@ -1,0 +1,217 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ t.checkout_title }} — Ar-theory{% endblock %}
+
+{% block content %}
+<div class="container checkout-container">
+    <div class="checkout-back-nav">
+        <a href="{% url 'artheaory:cart' %}" class="eyebrow back-link">{% if is_rtl %}→ العودة إلى السلة{% else %}← Revenir à mon panier{% endif %}</a>
+    </div>
+
+    <div class="page-head" style="padding-top:10px;text-align:{% if is_rtl %}right{% else %}left{% endif %};">
+        <h1>{{ t.checkout_title }}</h1>
+        <p>{{ t.checkout_subtitle }}</p>
+    </div>
+
+    <div class="checkout-grid">
+        <!-- Colonne Formulaire Client -->
+        <div class="checkout-form-col">
+            <div class="box checkout-card">
+                <h2 class="box-title">
+                    <span class="box-step-badge">1</span>
+                    {% if is_rtl %}معلومات التوصيل{% else %}Coordonnées de Livraison{% endif %}
+                </h2>
+
+                {% if error %}
+                    <div class="alert alert-error" style="margin:0 0 20px;width:100%;">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="post" id="checkoutForm" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label for="id_first_name">
+                                {% if is_rtl %}الاسم الشخصي / Prénom{% else %}Prénom / الاسم الشخصي{% endif %} <span class="required">*</span>
+                            </label>
+                            <input type="text" id="id_first_name" name="first_name" value="{{ form_data.first_name|default:'' }}" placeholder="{% if is_rtl %}مثال: كريم{% else %}Ex: Karim{% endif %}" required autocomplete="given-name">
+                        </div>
+                        <div class="form-group">
+                            <label for="id_last_name">
+                                {% if is_rtl %}الاسم العائلي / Nom{% else %}Nom / الاسم العائلي{% endif %} <span class="required">*</span>
+                            </label>
+                            <input type="text" id="id_last_name" name="last_name" value="{{ form_data.last_name|default:'' }}" placeholder="{% if is_rtl %}مثال: بناني{% else %}Ex: Bennani{% endif %}" required autocomplete="family-name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_phone">
+                            {% if is_rtl %}رقم الهاتف / Téléphone{% else %}Numéro de téléphone / رقم الهاتف{% endif %} <span class="required">*</span>
+                        </label>
+                        <div class="phone-input-wrap">
+                            <span class="phone-prefix">🇲🇦 +212</span>
+                            <input type="tel" id="id_phone" name="phone" value="{{ form_data.phone|default:'' }}" placeholder="06 XX XX XX XX" required autocomplete="tel" inputmode="tel">
+                        </div>
+                        <span class="form-hint">{{ t.phone_hint }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_email">
+                            {% if is_rtl %}البريد الإلكتروني / Email (اختياري){% else %}Email / البريد الإلكتروني (optionnel){% endif %}
+                        </label>
+                        <input type="email" id="id_email" name="email" value="{{ form_data.email|default:'' }}" placeholder="exemple@gmail.com" autocomplete="email">
+                    </div>
+
+                    <!-- Choix de la Zone : Casablanca (15 MAD) ou Autre ville (40 MAD) -->
+                    <div class="form-group">
+                        <label for="checkout_zone_select">
+                            {% if is_rtl %}مدينة التوصيل / Zone de livraison{% else %}Zone de livraison / مدينة التوصيل{% endif %} <span class="required">*</span>
+                        </label>
+                        <select name="delivery_zone_id" id="checkout_zone_select" required>
+                            {% for zone in delivery_zones %}
+                                <option value="{{ zone.id }}" data-price="{{ zone.price }}" data-name="{{ zone.name }}" {% if delivery_zone and delivery_zone.id == zone.id %}selected{% endif %}>
+                                    {% if is_rtl %}
+                                        {{ zone.display_name_ar }} ({{ zone.price }} درهم)
+                                    {% else %}
+                                        {{ zone.name }} ({% if zone.price == 0 %}Gratuit{% else %}{{ zone.price }} MAD{% endif %})
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Champ Nom Exact de la Ville (Obligatoire si Autre ville) -->
+                    <div class="form-group" id="city_input_group">
+                        <label for="id_city">
+                            <span id="city_label_text">
+                                {% if delivery_zone and delivery_zone.name|lower != 'casablanca' %}
+                                    {{ t.city_specify }}
+                                {% else %}
+                                    {{ t.city_exact }}
+                                {% endif %}
+                            </span>
+                            <span class="bilingual-sub">({% if is_rtl %}Ville{% else %}المدينة{% endif %})</span>
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text" id="id_city" name="city"
+                               value="{% if form_data.city %}{{ form_data.city }}{% elif delivery_zone and delivery_zone.name|lower == 'casablanca' %}Casablanca{% endif %}"
+                               placeholder="{% if delivery_zone and delivery_zone.name|lower != 'casablanca' %}{{ t.city_placeholder_other }}{% else %}{{ t.city_placeholder_casa }}{% endif %}"
+                               required autocomplete="address-level2">
+                        <span class="form-hint" id="city_hint" style="{% if delivery_zone and delivery_zone.name|lower == 'casablanca' %}display:none;{% endif %}color:#b45309;font-weight:600;">
+                            {{ t.city_hint_other }}
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_postal_code">
+                            {% if is_rtl %}الحي / Quartier (اختياري){% else %}Quartier / Code postal / الحي{% endif %}
+                        </label>
+                        <input type="text" id="id_postal_code" name="postal_code" value="{{ form_data.postal_code|default:'' }}" placeholder="{% if is_rtl %}مثال: المعاريف، أكدال، جليز...{% else %}Ex: Maârif, Agdal, Guéliz...{% endif %}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_address">
+                            {% if is_rtl %}العنوان الكامل للتوصيل / Adresse{% else %}Adresse complète de livraison / العنوان{% endif %} <span class="required">*</span>
+                        </label>
+                        <textarea id="id_address" name="address" rows="3" placeholder="{{ t.address_placeholder }}" required autocomplete="street-address">{{ form_data.address|default:'' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_notes">
+                            {{ t.notes }}
+                        </label>
+                        <textarea id="id_notes" name="notes" rows="2" placeholder="{{ t.notes_placeholder }}">{{ form_data.notes|default:'' }}</textarea>
+                    </div>
+
+                    <!-- Mode de paiement COD -->
+                    <div class="payment-method-box">
+                        <label class="payment-radio-label">
+                            <input type="radio" name="payment_method" value="COD" checked>
+                            <span class="payment-badge-custom">
+                                <strong>{{ t.payment_method_title }}</strong>
+                                <span>{{ t.payment_method_desc }}</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-submit-order" id="submitOrderBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;margin-left:8px;">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span id="submitOrderBtnText">{{ t.confirm_order_btn }} ({{ total }} MAD)</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Colonne Récapitulatif Commande -->
+        <div class="checkout-summary-col">
+            <div class="box order-summary-box">
+                <h3 class="box-title">
+                    <span>{{ t.order_recap }} ({{ cart_items|length }})</span>
+                </h3>
+
+                <div class="checkout-items-list">
+                    {% for item in cart_items %}
+                        <div class="checkout-item-row">
+                            <div class="checkout-item-thumb">
+                                {% if item.variant.product.image %}
+                                    <img src="{{ item.variant.product.image.url }}" alt="{{ item.variant.product.name }}">
+                                {% else %}
+                                    <div class="no-image mini">Look</div>
+                                {% endif %}
+                                <span class="checkout-item-qty">{{ item.quantity }}</span>
+                            </div>
+                            <div class="checkout-item-details">
+                                <span class="checkout-item-name">{{ item.variant.product.name }}</span>
+                                <span class="checkout-item-meta">{{ item.variant.color }} · T.{{ item.variant.size }}</span>
+                            </div>
+                            <div class="checkout-item-price">
+                                {{ item.subtotal }} MAD
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="checkout-totals" id="checkoutTotalsBox" data-subtotal="{{ products_total }}" data-discount="{{ discount_amount }}">
+                    <div class="summary-row">
+                        <span>{{ t.subtotal }}</span>
+                        <strong>{{ products_total }} MAD</strong>
+                    </div>
+
+                    {% if discount_amount > 0 %}
+                        <div class="summary-row discount-row">
+                            <span>{{ t.promo_discount }} ({{ applied_coupon.code }})</span>
+                            <strong>-{{ discount_amount }} MAD</strong>
+                        </div>
+                    {% endif %}
+
+                    <div class="summary-row">
+                        <span id="shippingRowLabel">{{ t.delivery_fee }} (<span id="shippingZoneName">{% if delivery_zone %}{% if is_rtl %}{{ delivery_zone.display_name_ar }}{% else %}{{ delivery_zone.name }}{% endif %}{% else %}Maroc{% endif %}</span>)</span>
+                        <strong id="shippingRowFee">
+                            {% if delivery_fee == 0 %}
+                                <span style="color:#0f766e;">{{ t.delivery_free }}</span>
+                            {% else %}
+                                {{ delivery_fee }} MAD
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="total-row checkout-total-row">
+                        <span>{{ t.order_total }}</span>
+                        <strong id="checkoutFinalTotal">{{ total }} MAD</strong>
+                    </div>
+                </div>
+
+                <div class="checkout-reassurance-box">
+                    <p>🔒 <strong>{{ t.secure_checkout }}</strong></p>
+                    <p>📦 <strong>{{ t.quality_packaging }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

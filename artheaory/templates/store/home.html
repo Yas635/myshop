@@ -1,0 +1,138 @@
+{% extends "store/base.html" %}
+
+{% block title %}Ar-theory — {% if is_rtl %}أزياء معاصرة راقية بالمغرب{% else %}Prêt-à-porter & Pièces Limitées Maroc{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Bannière Hero Principale -->
+<section class="hero" style="background-image: url('{{ hero.image_url }}');">
+    <div class="hero-content">
+        <div class="hero-kicker">{{ t.hero_kicker }}</div>
+        <h1 class="hero-title">{{ hero.title }}</h1>
+        <div class="hero-buttons">
+            <a class="hero-cta" href="{% if hero.category %}{% url 'artheaory:shop' %}?category={{ hero.category.slug }}{% else %}{% url 'artheaory:shop' %}{% endif %}">
+                {{ t.hero_cta }}
+            </a>
+            <a class="hero-cta-secondary" href="{% url 'artheaory:shop' %}">
+                {{ t.nav_shop }}
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Barre des garanties et réassurance (Casablanca 15 DH / Autres villes 40 DH, COD) -->
+<section class="trust-bar">
+    <div class="trust-item">
+        <span class="trust-icon">🇲🇦</span>
+        <div class="trust-text">
+            <strong>{{ t.trust_delivery }}</strong>
+            <span>{{ t.trust_delivery_sub }}</span>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">💵</span>
+        <div class="trust-text">
+            <strong>{{ t.trust_cod }}</strong>
+            <span>{{ t.trust_cod_sub }}</span>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🔄</span>
+        <div class="trust-text">
+            <strong>{{ t.trust_exchange }}</strong>
+            <span>{{ t.trust_exchange_sub }}</span>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">📞</span>
+        <div class="trust-text">
+            <strong>{{ t.trust_support }}</strong>
+            <span>{{ t.trust_support_sub }}</span>
+        </div>
+    </div>
+</section>
+
+<!-- Catégories / Collections Phares -->
+{% if categories %}
+<section class="section categories-section">
+    <div class="section-header">
+        <h2 class="section-title">{{ t.categories_title }}</h2>
+        <a href="{% url 'artheaory:shop' %}" class="section-link">{{ t.see_all }}</a>
+    </div>
+    <div class="categories-scroll">
+        {% for cat in categories %}
+            <a href="{% url 'artheaory:shop' %}?category={{ cat.slug }}" class="category-card">
+                <div class="category-card-media">
+                    {% if cat.image %}
+                        <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+                    {% else %}
+                        <div class="category-card-placeholder">{{ cat.name|slice:":2"|upper }}</div>
+                    {% endif %}
+                </div>
+                <span class="category-card-title">{{ cat.name }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Section Capsule / En Vedette -->
+<section class="section">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow">{{ t.featured_title }}</span>
+            <h2 class="section-title" style="margin-bottom:0;">{% if is_rtl %}التشكيلة المميزة{% else %}La Capsule Signature{% endif %}</h2>
+        </div>
+        <a href="{% url 'artheaory:shop' %}" class="section-link">{{ t.see_all }}</a>
+    </div>
+    {% if featured_products %}
+        <div class="products-grid">
+            {% for product in featured_products %}
+                {% include "store/includes/product_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <p>{{ t.no_products }}</p>
+            <a class="btn" href="{% url 'artheaory:shop' %}" style="max-width:280px;margin:20px auto 0;">{{ t.nav_shop }}</a>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Bannière Milieu de Page -->
+<section class="campaign" style="background-image: url('{{ mid_campaign.image_url }}');">
+    <div class="campaign-content">
+        <div class="hero-kicker">{{ mid_campaign.kicker }}</div>
+        <h2 class="script-title">{{ mid_campaign.title }}</h2>
+        <a class="hero-cta" href="{% if mid_campaign.category %}{% url 'artheaory:shop' %}?category={{ mid_campaign.category.slug }}{% else %}{% url 'artheaory:shop' %}{% endif %}">
+            {{ t.hero_cta }}
+        </a>
+    </div>
+</section>
+
+<!-- Section Nouveautés / Edit -->
+<section class="section">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow">{% if is_rtl %}وصل حديثاً{% else %}Arrivages récents{% endif %}</span>
+            <h2 class="section-title" style="margin-bottom:0;">{% if is_rtl %}أحدث الإطلالات{% else %}L'Édit Hebdomadaire{% endif %}</h2>
+        </div>
+        <a href="{% url 'artheaory:shop' %}" class="section-link">{{ t.see_all }}</a>
+    </div>
+    {% if edit_products %}
+        <div class="products-grid">
+            {% for product in edit_products %}
+                {% include "store/includes/product_card.html" %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<!-- Bannière Bas de Page -->
+<section class="campaign" style="background-image: url('{{ bottom_campaign.image_url }}');">
+    <div class="campaign-content">
+        <div class="hero-kicker">Lookbook & Style</div>
+        <h2 class="script-title">{{ bottom_campaign.title }}</h2>
+        <a class="hero-cta" href="{% url 'artheaory:shop' %}">{{ t.hero_cta }}</a>
+    </div>
+</section>
+{% endblock %}

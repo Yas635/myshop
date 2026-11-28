@@ -1,0 +1,33 @@
+# Les valeurs sensibles viennent du fichier .env (voir .env.example) : rien n'est écrit ici.
+services:
+  db:
+    image: postgres:14
+    container_name: myshop_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myshop
+      POSTGRES_USER: myshop_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: myshop_web
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Définissez DJANGO_SECRET_KEY dans .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DATABASE_URL: postgresql://myshop_user:${POSTGRES_PASSWORD}@db:5432/myshop
+      STORE_PHONE: ${STORE_PHONE:-0600000000}
+      STORE_DISPLAY: ${STORE_DISPLAY:-+212 600-000000}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./media:/app/media
+
+volumes:
+  postgres_data:

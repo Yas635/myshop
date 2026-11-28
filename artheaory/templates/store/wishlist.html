@@ -1,0 +1,28 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ t.wishlist_title }} — Ar-theory{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-head" style="padding-top:0;">
+        <h1>{{ t.wishlist_title }}</h1>
+        <p>{{ t.wishlist_subtitle }}</p>
+    </div>
+
+    <!-- Conteneur dynamique des favoris géré par main.js via localStorage -->
+    <div id="wishlistContainer">
+        <div class="products-grid" id="wishlistGrid">
+            <!-- Rempli en JavaScript -->
+        </div>
+
+        <div class="empty" id="wishlistEmpty" style="display:none;">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;margin-bottom:14px;">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <h2>{{ t.wishlist_empty }}</h2>
+            <p>{% if is_rtl %}اضغط على أيقونة القلب على أي قطعة لحفظها في هذه القائمة.{% else %}Cliquez sur l'icône cœur sur n'importe quel article pour l'enregistrer ici.{% endif %}</p>
+            <a class="btn btn-primary" href="{% url 'artheaory:shop' %}" style="max-width:260px;margin:24px auto 0;">{{ t.nav_shop }}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

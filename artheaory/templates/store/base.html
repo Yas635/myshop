@@ -1,0 +1,239 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ current_language }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}" class="{% if is_rtl %}rtl{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#111111">
+    <title>{% block title %}Ar-theory — Mode Contemporaine Maroc{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'store/css/main.css' %}">
+</head>
+<body>
+<div class="site-wrap">
+    <!-- Barre d'annonce supérieure -->
+    <div class="announce">
+        <span class="announce-msg">{{ t.announcement }}</span>
+        <div class="announce-actions">
+            <a href="tel:{{ store_phone }}" class="announce-tel">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>{{ store_phone_display }}</span>
+            </a>
+            <a href="{% url 'artheaory:change_language' lang_code=t.switch_lang_code %}" class="lang-switch-btn" title="Passer en {{ t.switch_lang_name }}">
+                🌐 <strong>{{ t.switch_lang_name }}</strong>
+            </a>
+        </div>
+    </div>
+
+    <!-- En-tête principal -->
+    <header class="header">
+        <div class="header-inner">
+            <!-- Bouton Hamburger mobile -->
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Ouvrir le menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Logo centré -->
+            <a href="{% url 'artheaory:home' %}" class="logo">Ar-theory</a>
+
+            <!-- Actions droite -->
+            <div class="nav-right">
+                <!-- Sélecteur de langue Desktop/Mobile -->
+                <a href="{% url 'artheaory:change_language' lang_code=t.switch_lang_code %}" class="icon-btn lang-toggle-nav" aria-label="Changer la langue / تغيير اللغة" title="{{ t.switch_lang_name }}">
+                    <span class="lang-pill">{% if current_language == 'ar' %}FR{% else %}عربي{% endif %}</span>
+                </a>
+
+                <button class="icon-btn" type="button" data-search-toggle aria-label="{{ t.search_title }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span class="desktop-text">{{ t.search_title }}</span>
+                </button>
+
+                <a href="{% url 'artheaory:wishlist' %}" class="icon-btn wishlist-link" aria-label="{{ t.nav_wishlist }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="badge-count wishlist-count" data-wishlist-count style="display:none;">0</span>
+                    <span class="desktop-text">{{ t.nav_wishlist }}</span>
+                </a>
+
+                <a href="{% url 'artheaory:cart' %}" class="icon-btn cart-link" aria-label="{{ t.nav_cart }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    {% if cart_count %}
+                        <span class="badge-count cart-count">{{ cart_count }}</span>
+                    {% endif %}
+                    <span class="desktop-text">{{ t.nav_cart }}</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Panneau de recherche dépliable -->
+        <div class="search-panel" data-search-panel>
+            <form method="get" action="{% url 'artheaory:shop' %}" class="search-form">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" name="q" placeholder="{{ t.nav_search_placeholder }}" value="{{ query|default:'' }}" autocomplete="off">
+                <button type="submit">{{ t.search_btn }}</button>
+                <button type="button" class="search-close" data-search-close aria-label="Fermer la recherche">✕</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Tiroir Mobile Latéral (Off-Canvas Navigation Drawer) -->
+    <div class="drawer-backdrop" data-drawer-backdrop></div>
+    <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+        <div class="drawer-header">
+            <span class="drawer-logo">Ar-theory</span>
+            <button class="drawer-close" data-drawer-close aria-label="Fermer le menu">✕</button>
+        </div>
+        <div class="drawer-content">
+            <!-- Sélecteur de langue dans le tiroir mobile -->
+            <div class="drawer-lang-wrap">
+                <a href="{% url 'artheaory:change_language' lang_code=t.switch_lang_code %}" class="drawer-lang-btn">
+                    <span>🌐 {% if current_language == 'ar' %}Passer en Français (FR){% else %}تغيير إلى العربية (AR){% endif %}</span>
+                </a>
+            </div>
+
+            <div class="drawer-section">
+                <span class="drawer-label">{{ t.drawer_menu }}</span>
+                <a href="{% url 'artheaory:home' %}" class="drawer-link">
+                    <span class="drawer-icon">🏠</span> {{ t.nav_home }}
+                </a>
+                <a href="{% url 'artheaory:shop' %}" class="drawer-link">
+                    <span class="drawer-icon">🛍️</span> {{ t.nav_shop }}
+                </a>
+                <a href="{% url 'artheaory:wishlist' %}" class="drawer-link">
+                    <span class="drawer-icon">🤍</span> {{ t.nav_wishlist }}
+                </a>
+                <a href="{% url 'artheaory:order_tracking' %}" class="drawer-link">
+                    <span class="drawer-icon">📦</span> {{ t.nav_tracking }}
+                </a>
+            </div>
+
+            {% if nav_categories %}
+            <div class="drawer-section">
+                <span class="drawer-label">{{ t.drawer_categories }}</span>
+                {% for category in nav_categories %}
+                    <a href="{% url 'artheaory:shop' %}?category={{ category.slug }}" class="drawer-link category-link">
+                        <span>{{ category.name }}</span>
+                        <span class="drawer-arrow">{% if is_rtl %}←{% else %}→{% endif %}</span>
+                    </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="drawer-section">
+                <span class="drawer-label">{{ t.drawer_service }}</span>
+                <a href="tel:{{ store_phone }}" class="drawer-call-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                    <span>{{ t.call_us }} : {{ store_phone_display }}</span>
+                </a>
+                <div class="drawer-info">
+                    <p>{{ t.drawer_express }}</p>
+                    <p>{{ t.drawer_cod }}</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Notifications Toast dynamiques -->
+    <div class="toast-container" id="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}">
+                    <span class="toast-text">{{ message }}</span>
+                    <button type="button" class="toast-close" onclick="this.parentElement.remove()">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Contenu Principal -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Barre de Navigation Basse Mobile (Sticky Bottom Nav) -->
+    <nav class="mobile-bottom-nav">
+        <a href="{% url 'artheaory:home' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span>{{ t.nav_home }}</span>
+        </a>
+        <a href="{% url 'artheaory:shop' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'shop' %}active{% endif %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>{{ t.nav_shop }}</span>
+        </a>
+        <a href="{% url 'artheaory:wishlist' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}">
+            <div class="bottom-nav-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span class="bottom-badge wishlist-count" data-wishlist-count style="display:none;">0</span>
+            </div>
+            <span>{{ t.nav_wishlist }}</span>
+        </a>
+        <a href="{% url 'artheaory:cart' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'cart' %}active{% endif %}">
+            <div class="bottom-nav-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                {% if cart_count %}
+                    <span class="bottom-badge cart-count">{{ cart_count }}</span>
+                {% endif %}
+            </div>
+            <span>{{ t.nav_cart }}</span>
+        </a>
+        <a href="{% url 'artheaory:order_tracking' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'order_tracking' %}active{% endif %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <span>{{ t.nav_tracking }}</span>
+        </a>
+    </nav>
+
+    <!-- Pied de page -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4 class="footer-logo">Ar-theory</h4>
+                <p class="footer-desc">{{ t.footer_desc }}</p>
+                <div class="footer-contact-badge">
+                    <span>{{ t.footer_support_title }}</span>
+                    <a href="tel:{{ store_phone }}">{{ store_phone_display }}</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>{{ t.footer_nav }}</h5>
+                <ul class="footer-links">
+                    <li><a href="{% url 'artheaory:shop' %}">{{ t.nav_shop }}</a></li>
+                    <li><a href="{% url 'artheaory:wishlist' %}">{{ t.nav_wishlist }}</a></li>
+                    <li><a href="{% url 'artheaory:cart' %}">{{ t.nav_cart }}</a></li>
+                    <li><a href="{% url 'artheaory:order_tracking' %}">{{ t.nav_tracking }}</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>{{ t.footer_commitments }}</h5>
+                <ul class="footer-features">
+                    <li>{{ t.footer_express }}</li>
+                    <li>{{ t.footer_cod }}</li>
+                    <li>{{ t.footer_exchange }}</li>
+                    <li>{{ t.footer_service }}</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>{{ t.footer_rights }}</p>
+        </div>
+    </footer>
+</div>
+
+<script src="{% static 'store/js/main.js' %}"></script>
+</body>
+</html>

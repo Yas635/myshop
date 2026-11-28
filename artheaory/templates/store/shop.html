@@ -1,0 +1,100 @@
+{% extends "store/base.html" %}
+
+{% block title %}
+    {% if selected_category_obj %}{{ selected_category_obj.name }} — Ar-theory{% elif query %}« {{ query }} » — Ar-theory{% else %}{{ t.shop_title }} — Ar-theory{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{% if selected_category_obj %}{{ selected_category_obj.name }}{% else %}{{ t.shop_title }}{% endif %}</h1>
+    <p>
+        {% if query %}
+            {% if is_rtl %}نتائج البحث عن « {{ query }} »{% else %}Résultats de recherche pour « {{ query }} »{% endif %}
+        {% elif selected_category_obj and selected_category_obj.description %}
+            {{ selected_category_obj.description }}
+        {% else %}
+            {{ t.shop_subtitle }}
+        {% endif %}
+    </p>
+</div>
+
+<!-- Filtres de Catégories (Swipe horizontal sur mobile) -->
+<div class="filters-container">
+    <div class="filters-scroll">
+        <a class="chip {% if not selected_category %}active{% endif %}" href="{% url 'artheaory:shop' %}{% if sort != 'newest' %}?sort={{ sort }}{% endif %}">
+            {{ t.filter_all }}
+        </a>
+        {% for category in categories %}
+            <a class="chip {% if selected_category == category.slug %}active{% endif %}" href="{% url 'artheaory:shop' %}?category={{ category.slug }}{% if sort != 'newest' %}&sort={{ sort }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Barre d'outils : Compteur, Tri et Stock -->
+<div class="shop-toolbar-wrap">
+    <div class="shop-toolbar">
+        <div class="toolbar-info">
+            <span class="product-counter"><strong>{{ total_results }}</strong> {% if is_rtl %}قطعة{% else %}produit{{ total_results|pluralize }}{% endif %}</span>
+            {% if query or selected_category or in_stock_only or sort != 'newest' %}
+                <a href="{% url 'artheaory:shop' %}" class="reset-filter-link">✕ {{ t.reset_filters }}</a>
+            {% endif %}
+        </div>
+
+        <form method="get" action="{% url 'artheaory:shop' %}" class="toolbar-controls" id="shopFilterForm">
+            {% if query %}
+                <input type="hidden" name="q" value="{{ query }}">
+            {% endif %}
+            {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+
+            <label class="stock-toggle">
+                <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()">
+                <span class="toggle-box"></span>
+                <span>{{ t.in_stock_only }}</span>
+            </label>
+
+            <div class="sort-select-wrap">
+                <select name="sort" onchange="this.form.submit()" aria-label="{{ t.sort_by }}">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>{{ t.sort_newest }}</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>{{ t.sort_price_asc }}</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>{{ t.sort_price_desc }}</option>
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>{% if is_rtl %}الاسم : أ - ي{% else %}Nom : A à Z{% endif %}</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<section class="section" style="padding-top:16px;">
+    {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+                {% include "store/includes/product_card.html" %}
+            {% endfor %}
+        </div>
+
+        {% if products.has_other_pages %}
+            <div class="pagination">
+                {% if products.has_previous %}
+                    <a href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}" aria-label="Page précédente">{% if is_rtl %}→{% else %}←{% endif %}</a>
+                {% endif %}
+                <span class="current">{{ products.number }} / {{ products.paginator.num_pages }}</span>
+                {% if products.has_next %}
+                    <a href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}" aria-label="Page suivante">{% if is_rtl %}←{% else %}→{% endif %}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:0.4;">
+                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h2>{{ t.no_products }}</h2>
+            <a class="btn" href="{% url 'artheaory:shop' %}" style="max-width:260px;margin:24px auto 0;">{{ t.see_all }}</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

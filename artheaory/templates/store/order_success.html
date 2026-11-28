@@ -1,0 +1,93 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ t.order_number }}{{ order.id }} — Ar-theory{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:760px;">
+    <div class="success-box box">
+        <div class="success-icon">✓</div>
+        <h1 style="margin-bottom:8px;">{{ t.success_title }}</h1>
+        <p style="color:#555;font-size:15px;margin-bottom:20px;">
+            {% if is_rtl %}
+                شكراً لثقتك، <strong>{{ order.customer.first_name }}</strong>. رقم طلبك هو <strong>#{{ order.id }}</strong>.
+            {% else %}
+                Merci pour votre confiance, <strong>{{ order.customer.first_name }}</strong>. Votre commande porte le numéro <strong>#{{ order.id }}</strong>.
+            {% endif %}
+        </p>
+
+        <!-- Stepper Visuel de la Commande -->
+        <div class="order-stepper">
+            <div class="step-node active">
+                <span class="step-circle">1</span>
+                <span class="step-text">{{ t.step_ordered }}</span>
+            </div>
+            <div class="step-line active"></div>
+            <div class="step-node active">
+                <span class="step-circle">2</span>
+                <span class="step-text">{{ t.step_contact }}</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node">
+                <span class="step-circle">3</span>
+                <span class="step-text">{{ t.step_prep }}</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node">
+                <span class="step-circle">4</span>
+                <span class="step-text">{{ t.step_delivered }}</span>
+            </div>
+        </div>
+
+        <!-- Carte Info Réassurance Commande -->
+        <div class="success-card" style="margin:24px 0;padding:16px 20px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;text-align:{% if is_rtl %}right{% else %}left{% endif %};">
+            <h3 style="color:#166534;margin:0 0 6px;font-size:15px;">{{ t.success_card_title }}</h3>
+            <p style="color:#15803d;margin:0;font-size:13px;line-height:1.5;">{{ t.success_card_desc }}</p>
+        </div>
+
+        <!-- Détails de la commande -->
+        <div class="order-details-recap">
+            <h3 style="font-size:15px;letter-spacing:0.1em;text-transform:uppercase;margin:24px 0 16px;text-align:{% if is_rtl %}right{% else %}left{% endif %};">{{ t.order_details_recap }}</h3>
+
+            {% for item in order.items.all %}
+                <div class="summary-row" style="text-align:{% if is_rtl %}right{% else %}left{% endif %};">
+                    <span>{{ item.variant.product.name }} ({{ item.variant.color }} · {{ item.variant.size }}) × {{ item.quantity }}</span>
+                    <strong>{{ item.get_total }} MAD</strong>
+                </div>
+            {% endfor %}
+
+            {% if order.discount_amount > 0 %}
+                <div class="summary-row discount-row">
+                    <span>{{ t.promo_discount }} ({{ order.coupon_code }})</span>
+                    <strong>-{{ order.discount_amount }} MAD</strong>
+                </div>
+            {% endif %}
+
+            <div class="summary-row">
+                <span>{{ t.delivery_fee }} ({% if order.delivery_zone %}{% if is_rtl %}{{ order.delivery_zone.display_name_ar }}{% else %}{{ order.delivery_zone.name }}{% endif %}{% else %}Maroc{% endif %})</span>
+                <strong>{% if order.delivery_fee == 0 %}{{ t.delivery_free }}{% else %}{{ order.delivery_fee }} MAD{% endif %}</strong>
+            </div>
+
+            <div class="total-row">
+                <span>{{ t.order_total }}</span>
+                <strong>{{ order.total }} MAD</strong>
+            </div>
+
+            <div class="customer-info-box" style="margin-top:20px;padding:16px;background:var(--soft);text-align:{% if is_rtl %}right{% else %}left{% endif %};border-radius:4px;">
+                <p style="margin:0 0 6px;"><strong>{{ t.order_customer }} :</strong> {{ order.customer.first_name }} {{ order.customer.last_name }}</p>
+                <p style="margin:0 0 6px;"><strong>{{ t.phone }} :</strong> {{ order.customer.phone }}</p>
+                <p style="margin:0 0 6px;"><strong>{{ t.order_address }} :</strong> {{ order.address.address }}, {{ order.address.city }}{% if order.address.postal_code %} ({{ order.address.postal_code }}){% endif %}</p>
+                <p style="margin:0;"><strong>{% if is_rtl %}طريقة الأداء :{% else %}Règlement :{% endif %}</strong> {{ t.payment_method_title }}</p>
+            </div>
+        </div>
+
+        <div class="success-actions-row">
+            <a class="btn btn-dark" href="{% url 'artheaory:order_tracking' %}?order_id={{ order.id }}&phone={{ order.customer.phone }}" style="width:auto;">
+                📦 {{ t.nav_tracking }}
+            </a>
+            <a class="btn btn-ghost" href="{% url 'artheaory:shop' %}" style="width:auto;">
+                {{ t.continue_shopping }}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

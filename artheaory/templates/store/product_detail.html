@@ -1,0 +1,230 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ product.name }} — Ar-theory{% endblock %}
+
+{% block content %}
+<div class="container product-detail-container">
+    <!-- Fil d'ariane -->
+    <nav class="breadcrumb" aria-label="Fil d'ariane">
+        <a href="{% url 'artheaory:home' %}">{{ t.nav_home }}</a>
+        <span>/</span>
+        <a href="{% url 'artheaory:shop' %}">{{ t.nav_shop }}</a>
+        <span>/</span>
+        {% if product.category %}
+            <a href="{% url 'artheaory:shop' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+            <span>/</span>
+        {% endif %}
+        <span class="current">{{ product.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+        <!-- Section Visuel Produit -->
+        <div class="detail-gallery">
+            <div class="detail-image-wrap">
+                {% if not has_stock %}
+                    <span class="badge badge-soldout">{{ t.out_of_stock }}</span>
+                {% elif product.is_new %}
+                    <span class="badge badge-new">{% if is_rtl %}جديد{% else %}Nouveauté{% endif %}</span>
+                {% endif %}
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainProductImage" class="detail-main-img">
+                {% else %}
+                    <div class="no-image large">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>Ar-theory Capsule</span>
+                    </div>
+                {% endif %}
+
+                <!-- Bouton favori sur l'image -->
+                <button type="button" class="card-wishlist-btn floating-wishlist"
+                        data-wishlist-toggle
+                        data-id="{{ product.id }}"
+                        data-name="{{ product.name }}"
+                        data-price="{{ product.price }}"
+                        data-url="{% url 'artheaory:product_detail' product.slug %}"
+                        data-image="{% if product.image %}{{ product.image.url }}{% endif %}"
+                        aria-label="{{ t.nav_wishlist }}">
+                    <svg class="heart-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Infos & Achat -->
+        <div class="detail-info">
+            <div class="eyebrow">{{ product.category.name }}</div>
+            <h1 class="detail-title">{{ product.name }}</h1>
+            <div class="detail-price-row">
+                <span class="price detail-price">{{ product.price }} MAD</span>
+                <span class="stock-status-pill {% if has_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                    {% if has_stock %}● {{ t.in_stock }} (Maroc){% else %}● {{ t.out_of_stock }}{% endif %}
+                </span>
+            </div>
+
+            {% if product.description %}
+                <div class="description">{{ product.description }}</div>
+            {% endif %}
+
+            {% if variants %}
+                {{ variants_payload|json_script:"variants-data" }}
+                <form method="post" action="{% url 'artheaory:add_to_cart' %}" data-variant-form id="mainProductForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="variant_id" value="">
+                    <input type="hidden" name="action" value="add" id="formActionInput">
+
+                    <!-- Choix de la Couleur -->
+                    <div class="option-header">
+                        <span class="option-label">{{ t.color }} :</span>
+                        <span class="selected-val" data-selected-color>{{ colors.0 }}</span>
+                    </div>
+                    <div class="swatches">
+                        {% for color in colors %}
+                            <button type="button" class="swatch {% if forloop.first %}active{% endif %}" data-color="{{ color }}">{{ color }}</button>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Choix de la Taille -->
+                    <div class="option-header" style="margin-top:18px;">
+                        <span class="option-label">{{ t.size }} :</span>
+                        <button type="button" class="size-guide-trigger" data-open-modal="sizeGuideModal">📏 {{ t.size_guide }}</button>
+                    </div>
+                    <div class="sizes">
+                        {% for size in unique_sizes %}
+                            <button type="button" class="size-btn" data-size="{{ size }}">{{ size }}</button>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Stock dynamique restant -->
+                    <p class="stock-hint-text" data-stock-hint>{% if is_rtl %}يرجى اختيار المقاس المناسب{% else %}Sélectionnez votre taille{% endif %}</p>
+
+                    <!-- Quantité -->
+                    <div class="qty-row">
+                        <label class="option-label" for="productQty" style="margin:0;">{{ t.quantity }} :</label>
+                        <div class="qty-selector">
+                            <button type="button" class="qty-step-btn" onclick="let input=document.getElementById('productQty'); if(input.value>1) input.value=parseInt(input.value)-1;">−</button>
+                            <input type="number" id="productQty" name="quantity" value="1" min="1" readonly>
+                            <button type="button" class="qty-step-btn" onclick="let input=document.getElementById('productQty'); let max=parseInt(input.max)||99; if(input.value<max) input.value=parseInt(input.value)+1;">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Actions d'Achat -->
+                    <div class="detail-actions">
+                        <button type="submit" class="btn btn-primary" id="btnAddToCart" {% if not has_stock %}disabled{% endif %}>
+                            {% if has_stock %}{{ t.add_to_cart }}{% else %}{{ t.out_of_stock }}{% endif %}
+                        </button>
+
+                        <button type="button" class="btn btn-dark" id="btnBuyNow" {% if not has_stock %}disabled{% endif %} onclick="document.getElementById('formActionInput').value='buy_now'; document.getElementById('mainProductForm').submit();">
+                            {{ t.buy_now }}
+                        </button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="empty" style="padding:20px 0;">
+                    <p>{{ t.out_of_stock }}</p>
+                </div>
+            {% endif %}
+
+            <!-- Réassurance produit -->
+            <div class="product-reassurance">
+                <div class="reassurance-row">
+                    <span class="reassurance-icon">💵</span>
+                    <span>{{ t.reassurance_cod }}</span>
+                </div>
+                <div class="reassurance-row">
+                    <span class="reassurance-icon">🚚</span>
+                    <span>{{ t.reassurance_delivery }}</span>
+                </div>
+                <div class="reassurance-row">
+                    <span class="reassurance-icon">🔄</span>
+                    <span>{{ t.reassurance_exchange }}</span>
+                </div>
+            </div>
+
+            <!-- Onglets Déroulants (Accordéons) -->
+            <div class="product-accordions">
+                <details class="accordion-item" open>
+                    <summary class="accordion-summary">
+                        <span>{{ t.tab_description }}</span>
+                        <span class="accordion-icon">+</span>
+                    </summary>
+                    <div class="accordion-content">
+                        <p>{{ product.description|default:"Pièce confectionnée avec soin dans des matières de qualité supérieure. Coupe étudiée pour offrir confort et tombé impeccable." }}</p>
+                    </div>
+                </details>
+
+                <details class="accordion-item">
+                    <summary class="accordion-summary">
+                        <span>{{ t.tab_delivery }}</span>
+                        <span class="accordion-icon">+</span>
+                    </summary>
+                    <div class="accordion-content">
+                        <p>{{ t.delivery_tab_content }}</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- Articles Similaires -->
+    {% if related_products %}
+        <section class="section" style="padding-left:0;padding-right:0;margin-top:40px;">
+            <div class="section-header">
+                <h2 class="section-title">{{ t.related_title }}</h2>
+                <a href="{% url 'artheaory:shop' %}" class="section-link">{{ t.see_all }}</a>
+            </div>
+            <div class="products-grid">
+                {% for product in related_products %}
+                    {% include "store/includes/product_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+
+<!-- Modal Guide des Tailles -->
+<div class="modal-backdrop" id="sizeGuideModal" data-modal>
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>{{ t.size_guide_title }}</h3>
+            <button type="button" class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:13px;color:#666;margin-bottom:16px;">{{ t.size_guide_note }}</p>
+            <table class="size-table">
+                <thead>
+                    <tr>
+                        <th>{% if is_rtl %}المقاس{% else %}Taille{% endif %}</th>
+                        <th>{% if is_rtl %}محيط الصدر{% else %}Poitrine{% endif %}</th>
+                        <th>{% if is_rtl %}عرض الكتفين{% else %}Épaules{% endif %}</th>
+                        <th>{% if is_rtl %}الطول{% else %}Longueur{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>S</strong></td><td>96 - 100</td><td>44</td><td>70</td></tr>
+                    <tr><td><strong>M</strong></td><td>102 - 106</td><td>46</td><td>72</td></tr>
+                    <tr><td><strong>L</strong></td><td>108 - 112</td><td>48</td><td>74</td></tr>
+                    <tr><td><strong>XL</strong></td><td>114 - 118</td><td>50</td><td>76</td></tr>
+                </tbody>
+            </table>
+            <p style="font-size:12px;color:#888;margin-top:14px;">{{ t.size_guide_help }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Barre d'achat flottante mobile (Sticky Bottom Buy Bar) -->
+<div class="sticky-buy-bar" id="stickyBuyBar">
+    <div class="sticky-buy-info">
+        <span class="sticky-buy-title">{{ product.name }}</span>
+        <span class="sticky-buy-price">{{ product.price }} MAD</span>
+    </div>
+    <button type="button" class="btn btn-primary sticky-buy-btn" {% if not has_stock %}disabled{% endif %} onclick="document.getElementById('btnAddToCart').click();">
+        {% if has_stock %}{{ t.add_to_cart }}{% else %}{{ t.out_of_stock }}{% endif %}
+    </button>
+</div>
+{% endblock %}
